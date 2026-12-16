@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Texture Packs</title>
+<style>
+  :root { color-scheme: light dark; --bg:#e8f1f7; --card:#fff; --ink:#15293a; --btn:#1f6f54; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14202b; --card:#203140; --ink:#eef5fa; --btn:#2f8a6a; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,sans-serif; }
+  main { max-width:900px; margin:auto; padding:24px; }
+  #packs { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+  article { background:var(--card); border:3px solid var(--ink); padding:16px; }
+  article img { width:100%; aspect-ratio:16/9; object-fit:cover; background:#8aa; }
+  article a { display:block; text-align:center; background:var(--btn); color:#fff; padding:10px; text-decoration:none; font-weight:700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>My Texture Packs</h1>
+  <div id="packs"></div>
+</main>
+<script>
+  // Edit this list to add your own packs
+  const packs = [
+    { name: "Pack One",   date: "16 December", image: "images/pack1.png", file: "files/pack1.zip" },
+    { name: "Pack Two",   date: "16 December", image: "images/pack2.png", file: "files/pack2.zip" },
+    { name: "Pack Three", date: "16 December", image: "images/pack3.png", file: "files/pack3.zip" }
+  ];
+
+  document.getElementById("packs").innerHTML = packs.map(p => `
+    <article>
+      <img src="${p.image}" alt="Preview of ${p.name}">
+      <h2>${p.name}</h2>
+      <p>Last update: ${p.date}</p>
+      <a href="${p.file}" download>Download ${p.name}</a>
+    </article>`).join("");
+</script>
+</body>
+</html>
