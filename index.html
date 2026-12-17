@@ -3,38 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Texture Packs</title>
+<title>Dyrd Packs</title>
 <style>
   :root { color-scheme: light dark; --bg:#e8f1f7; --card:#fff; --ink:#15293a; --btn:#1f6f54; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14202b; --card:#203140; --ink:#eef5fa; --btn:#2f8a6a; } }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,sans-serif; }
   main { max-width:900px; margin:auto; padding:24px; }
   #packs { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
-  article { background:var(--card); border:3px solid var(--ink); padding:16px; }
-  article img { width:100%; aspect-ratio:16/9; object-fit:cover; background:#8aa; }
-  article a { display:block; text-align:center; background:var(--btn); color:#fff; padding:10px; text-decoration:none; font-weight:700; }
+  article { height:340px; perspective:1000px; }
+  .inner { position:relative; height:100%; transition:transform .7s; transform-style:preserve-3d; }
+  article:hover .inner, article:focus-within .inner { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; padding:4px; border-radius:12px; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+          background:conic-gradient(from var(--a), #400 0 70%, #ff2020 85%, #fff 90%, #400); animation:spin 3s linear infinite; }
+  .face img { width:100%; height:100%; object-fit:cover; border-radius:9px; display:block; background:#211; }
+  .back { transform:rotateY(180deg); }
+  .bar { position:absolute; left:12px; right:12px; bottom:12px; display:flex; justify-content:space-between; align-items:center;
+         padding:10px; border-radius:10px; background:#000b; color:#fff; font-weight:700; }
+  .bar a { background:#fff; color:#111; padding:6px 14px; border-radius:20px; text-decoration:none; }
+  .bar a:hover { background:#ff4b4b; color:#fff; }
+  @property --a { syntax:"<angle>"; initial-value:0deg; inherits:false; }
+  @keyframes spin { to { --a:360deg; } }
+  body::before { content:""; position:fixed; inset:-20px; z-index:-1; background:linear-gradient(#0006,#0006), url("background.jpg") center/cover, #1b1238; filter:blur(8px); }
+  body { background:transparent; color:#fff; min-height:100vh; display:flex; flex-direction:column; }
+  header, footer { text-align:center; padding:14px; background:#0007; }
+  header h1 { margin:0; color:#b794ff; font-size:1.4rem; }
+  main { flex:1; width:100%; max-width:1100px; box-sizing:border-box; align-content:center; }
+  #packs { display:flex; flex-wrap:wrap; justify-content:center; gap:22px; }
+  article { width:180px; height:240px; }
+  .bar { font-size:.8rem; left:8px; right:8px; bottom:8px; padding:8px; }
+  .face { background:conic-gradient(from var(--a), #213 0 70%, #8b4dff 85%, #fff 90%, #213); }
+  nav { display:flex; justify-content:center; gap:14px; align-items:center; margin-top:28px; }
+  nav button { background:#0008; color:#fff; border:1px solid #fff4; border-radius:8px; padding:8px 18px; cursor:pointer; }
+  footer a { color:#b794ff; margin:0 8px; font-weight:700; text-decoration:none; }
 </style>
 </head>
 <body>
+<header><h1>Dyrd Packs</h1></header>
 <main>
-  <h1>My Texture Packs</h1>
   <div id="packs"></div>
+  <nav><button id="prev" aria-label="Previous page">◀</button><span id="page"></span><button id="next" aria-label="Next page">▶</button></nav>
 </main>
+<footer><a href="https://youtube.com">YouTube</a><a href="https://discord.com">Discord</a></footer>
 <script>
   // Edit this list to add your own packs
   const packs = [
-    { name: "Dpack",   date: "16 December", image: "images/pack1.png", file: "files/pack1.zip" },
+    { name: "Pack One",   date: "16 December", image: "images/pack1.png", file: "files/pack1.zip" },
     { name: "Pack Two",   date: "16 December", image: "images/pack2.png", file: "files/pack2.zip" },
     { name: "Pack Three", date: "16 December", image: "images/pack3.png", file: "files/pack3.zip" }
   ];
 
-  document.getElementById("packs").innerHTML = packs.map(p => `
-    <article>
-      <img src="${p.image}" alt="Preview of ${p.name}">
-      <h2>${p.name}</h2>
-      <p>Last update: ${p.date}</p>
-      <a href="${p.file}" download>Download ${p.name}</a>
+  const perPage = 5;
+  let page = 0;
+  function show() {
+    const pages = Math.max(1, Math.ceil(packs.length / perPage));
+    page = (page + pages) % pages;
+    document.getElementById("page").textContent = `Page ${page + 1} / ${pages}`;
+    document.getElementById("packs").innerHTML = packs.slice(page * perPage, (page + 1) * perPage).map(p => `
+    <article tabindex="0">
+      <div class="inner">
+        <div class="face"><img src="${p.image}" alt="${p.name}"></div>
+        <div class="face back">
+          <img src="${p.image.replace(".png", "-back.png")}" alt="${p.name} items">
+          <div class="bar"><span>${p.name}</span><a href="${p.file}" download>Download</a></div>
+        </div>
+      </div>
     </article>`).join("");
+  }
+  document.getElementById("prev").onclick = () => { page--; show(); };
+  document.getElementById("next").onclick = () => { page++; show(); };
+  show();
 </script>
 </body>
 </html>
